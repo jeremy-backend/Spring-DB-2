@@ -41,7 +41,7 @@ class ItemRepositoryTest {
         if (itemRepository instanceof MemoryItemRepository) {
             ((MemoryItemRepository) itemRepository).clearStore();
         }
-        //트랜잭션 롤백
+        //트랜잭션 롤백s
 //        transactionManager.rollback(status);
 
     }
