@@ -22,7 +22,7 @@ public class BasicTxTest {
     PlatformTransactionManager txManager;
 
     @TestConfiguration
-    static class Config{
+    static class Config {
         @Bean
         public PlatformTransactionManager transactionManager(DataSource dataSource) {
             return new DataSourceTransactionManager(dataSource);
@@ -30,7 +30,7 @@ public class BasicTxTest {
     }
 
     @Test
-    void commit(){
+    void commit() {
         log.info("트랜잭션 시작");
         TransactionStatus status = txManager.getTransaction(new DefaultTransactionAttribute());
 
@@ -40,7 +40,7 @@ public class BasicTxTest {
     }
 
     @Test
-    void rollaback(){
+    void rollaback() {
         log.info("트랜잭션 시작");
         TransactionStatus status = txManager.getTransaction(new DefaultTransactionAttribute());
 
@@ -91,6 +91,21 @@ public class BasicTxTest {
         txManager.commit(outer);
     }
 
+    @Test
+    void outer_rollback() {
+
+        log.info("외부 트랜잭션 시작");
+        TransactionStatus outer = txManager.getTransaction(new DefaultTransactionAttribute());
+        //DB INSERT
+
+        log.info("내부 트랜잭션 시작");
+        TransactionStatus inner = txManager.getTransaction(new DefaultTransactionAttribute());
+        log.info("내부 트랜잭션 커밋");
+        txManager.commit(inner);
+
+        log.info("외부 트랜잭션 롤백");
+        txManager.rollback(outer);
+    }
 
 
 }
