@@ -100,4 +100,23 @@ class MemberServiceTest {
         assertThat(memberRepository.find(username).isPresent());
         assertThat(logRepository.find(username).isPresent());
     }
+
+    /**
+     * memberService @Transactional:ON
+     * memberRepository @Transactional:ON
+     * logRepository @Transactional:ON Exception
+     */
+
+    @Test
+    void outerTxOn_fail() {
+        //given
+        String username = "로그예외_outerTxOff_success";
+
+        //when
+        assertThatThrownBy(() -> memberService.joinV1(username))
+                .isInstanceOf(RuntimeException.class);
+        //when: Log 데이터가 롤백 된다.
+        assertThat(memberRepository.find(username).isEmpty());
+        assertThat(logRepository.find(username).isEmpty());
+    }
 }
