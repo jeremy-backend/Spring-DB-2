@@ -5,7 +5,7 @@ import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-
+import org.springframework.transaction.UnexpectedRollbackException;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -134,8 +134,27 @@ class MemberServiceTest {
 
         //when
         assertThatThrownBy(() -> memberService.joinV2(username))
-                .isInstanceOf(UnexpectedException.class);
+                .isInstanceOf(UnexpectedRollbackException.class);
         //when: Log 데이터가 롤백 된다.
+        assertThat(memberRepository.find(username).isPresent());
+        assertThat(logRepository.find(username).isEmpty());
+    }
+
+    /**
+     * memberService @Transactional:ON
+     * memberRepository @Transactional:ON
+     * logRepository @Transactional:ON(REQUIRES_NEW) Exception
+     */
+
+    @Test
+    void recoverException_success() {
+        //given
+        String username = "로그예외_recoverException_success";
+
+        //when
+        memberService.joinV2(username);
+
+        //when: member 저장, log 롤백
         assertThat(memberRepository.find(username).isPresent());
         assertThat(logRepository.find(username).isEmpty());
     }
