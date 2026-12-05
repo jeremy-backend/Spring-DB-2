@@ -80,4 +80,24 @@ class MemberServiceTest {
         assertThat(memberRepository.find(username).isPresent());
         assertThat(logRepository.find(username).isPresent());
     }
+
+    /**
+     * memberService @Transactional:OFF
+     * memberRepository @Transactional:OFF
+     * logRepository @Transactional:OFF
+     */
+
+    @Test
+    void outerTxOn_success() {
+        //given
+        String username = "outerTxOff_success";
+
+        //when
+        memberService.joinV1(username);
+
+
+        //when: 모든 데이터가 정상 저장된다.
+        assertThat(memberRepository.find(username).isPresent());
+        assertThat(logRepository.find(username).isPresent());
+    }
 }
